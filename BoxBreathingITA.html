@@ -1,0 +1,288 @@
+<style>
+    /* --- CONTENITORE PRINCIPALE --- */
+    #quest-box-breathing {
+        position: relative; width: 100%; height: 75vh; min-height: 600px;
+        background-color: #fcfcfc; color: #4a4a4a;
+        font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        overflow: hidden; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    #quest-box-breathing:fullscreen, #quest-box-breathing:-webkit-full-screen { height: 100vh; border-radius: 0; }
+
+    #quest-box-breathing::before {
+        content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+        opacity: 0.6; pointer-events: none; z-index: 0;
+    }
+
+    #quest-box-breathing #app-container {
+        position: relative; width: 100%; height: 100%; z-index: 1;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        padding-top: 20px;
+    }
+
+    #quest-box-breathing #fs-btn {
+        position: absolute; top: 15px; right: 15px; z-index: 10;
+        background: rgba(95, 108, 175, 0.1); color: #5f6caf;
+        border: none; border-radius: 8px; padding: 8px 15px; font-size: 0.9rem;
+        cursor: pointer; transition: all 0.3s; display: flex; align-items: center; gap: 8px;
+    }
+    #quest-box-breathing #fs-btn:hover { background: rgba(95, 108, 175, 0.2); }
+
+    /* --- SCHERMATA INIZIALE --- */
+    #quest-box-breathing #intro-screen { 
+        text-align: center; padding: 30px; max-width: 550px; transition: opacity 0.5s ease; position: relative; z-index: 5;
+    }
+    #quest-box-breathing h1 { 
+        font-weight: bold; margin-bottom: 20px; color: #5f6caf; font-size: 2.5rem; 
+    }
+    #quest-box-breathing .explanation-box {
+        background: rgba(255, 255, 255, 0.8); padding: 25px; border-radius: 12px;
+        margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); text-align: left;
+    }
+    #quest-box-breathing .explanation-box p { 
+        font-size: 1.1rem; line-height: 1.6; color: #4a4a4a; margin-top: 0; margin-bottom: 15px;
+    }
+    #quest-box-breathing .explanation-box p:last-child { margin-bottom: 0; }
+    #quest-box-breathing .highlight { font-weight: bold; color: #5f6caf; }
+
+    #quest-box-breathing .btn-start {
+        background-color: #5f6caf; color: white; font-weight: bold; text-transform: uppercase; letter-spacing: 1px;
+        border: none; padding: 18px 50px; font-size: 1.3rem; border-radius: 50px;
+        cursor: pointer; box-shadow: 0 6px 15px rgba(95, 108, 175, 0.4);
+        transition: transform 0.2s; -webkit-tap-highlight-color: transparent;
+    }
+    #quest-box-breathing .btn-start:active { transform: scale(0.95); }
+
+    /* --- SCHERMATA ESERCIZIO --- */
+    #quest-box-breathing #exercise-screen {
+        position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        display: none; flex-direction: column; justify-content: center; align-items: center;
+    }
+
+    /* --- GRAFICA ACQUERELLO ORGANICA SOVRAPPOSTA --- */
+    #quest-box-breathing .watercolor-container {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 300px; height: 300px;
+        z-index: 0;
+        pointer-events: none;
+    }
+
+    #quest-box-breathing .blob {
+        position: absolute; 
+        mix-blend-mode: multiply;
+        border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+        transition: transform 6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        /* L'animazione colorDrift ora dura 120s ed è più delicata */
+        animation: morph 8s ease-in-out infinite alternate, colorDrift 120s infinite alternate ease-in-out;
+    }
+
+    @keyframes morph {
+        0% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+        50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+        100% { border-radius: 40% 60% 70% 30% / 40% 70% 60% 30%; }
+    }
+    
+    /* Variazione cromatica lentissima e limitata a una piccola escursione (da -15 a +15 gradi) */
+    @keyframes colorDrift {
+        0% { filter: hue-rotate(-15deg); }
+        100% { filter: hue-rotate(15deg); }
+    }
+    
+    /* Nuova palette: Azzurro cielo, Ciano e Verde Menta */
+    #quest-box-breathing .blob-1 { 
+        width: 260px; height: 270px; 
+        background: #74b9ff; opacity: 0.5; filter: blur(10px); 
+        top: -20px; left: -30px; animation-duration: 12s; 
+    }
+    #quest-box-breathing .blob-2 { 
+        width: 280px; height: 250px; 
+        background: #00cec9; opacity: 0.4; filter: blur(12px); 
+        top: 30px; left: 20px; animation-delay: -3s; 
+    }
+    #quest-box-breathing .blob-3 { 
+        width: 250px; height: 280px; 
+        background: #55efc4; opacity: 0.5; filter: blur(8px); 
+        top: 10px; left: 40px; animation-delay: -5s; 
+    }
+
+    /* --- FASI DEL RESPIRO --- */
+    #quest-box-breathing .inhale .blob, #quest-box-breathing .hold-in .blob { 
+        transform: scale(1.4) rotate(5deg); 
+    }
+    #quest-box-breathing .exhale .blob, #quest-box-breathing .hold-out .blob { 
+        transform: scale(0.9) rotate(0deg); 
+    }
+
+    /* --- TESTI E TRANSIZIONI --- */
+    #quest-box-breathing #instruction-text {
+        position: relative; z-index: 2;
+        font-size: 3rem; font-weight: 800; text-transform: uppercase; letter-spacing: 3px; 
+        margin-top: 20px; min-height: 3.5rem; 
+        text-shadow: 0 2px 10px rgba(255,255,255,0.9);
+        opacity: 1; transform: translateY(0);
+        transition: opacity 0.3s ease-out, transform 0.3s ease-out, color 0.5s ease;
+    }
+
+    #quest-box-breathing #counter {
+        position: relative; z-index: 2;
+        font-size: 6rem; font-weight: bold; color: #2d3436; margin: 5px 0; font-variant-numeric: tabular-nums; line-height: 1;
+        text-shadow: 0 2px 10px rgba(255,255,255,0.9);
+        opacity: 1; transform: scale(1);
+        transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+    }
+
+    #quest-box-breathing .text-fade-out { opacity: 0 !important; transform: translateY(-20px) !important; }
+    #quest-box-breathing .text-fade-in-start { opacity: 0 !important; transform: translateY(20px) !important; }
+    #quest-box-breathing .num-pulse { opacity: 0.5 !important; transform: scale(0.9) !important; }
+    
+    #quest-box-breathing .text-inhale { color: #485490; } 
+    #quest-box-breathing .text-hold { color: #d67a52; }   
+    #quest-box-breathing .text-exhale { color: #008f72; } 
+
+    #quest-box-breathing #stop-btn {
+        position: relative; z-index: 5;
+        margin-top: 40px; background: rgba(255,255,255,0.5); border: 2px solid #b2bec3; color: #7f8c8d;
+        padding: 12px 35px; font-size: 1.1rem; cursor: pointer; border-radius: 50px;
+        transition: all 0.3s; text-transform: uppercase; font-weight: bold;
+         box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    #quest-box-breathing #stop-btn:hover { background: #b2bec3; color: white; }
+</style>
+
+<div id="quest-box-breathing">
+    <button id="fs-btn" onclick="toggleFullScreen()">Schermo Intero ⛶</button>
+
+    <div id="app-container">
+        <div id="intro-screen">
+            <h1>Box Breathing</h1>
+            <div class="explanation-box">
+                <p>Questo esercizio serve a <span class="highlight">interrompere il ciclo del panico</span> e segnalare al tuo corpo che sei al sicuro.</p>
+                <p>Consiste in quattro fasi di uguale durata: <strong>Inspira, Trattieni, Espira, Trattieni</strong>.</p>
+                <p>Concentrarti sul conteggio e sulle istruzioni evidenti aiuta la mente a staccarsi dai pensieri intrusivi.</p>
+            </div>
+            <button class="btn-start" onclick="startExercise()">Inizia Ora</button>
+        </div>
+
+        <div id="exercise-screen">
+            <div class="watercolor-container" id="visuals">
+                <div class="blob blob-1"></div>
+                <div class="blob blob-2"></div>
+                <div class="blob blob-3"></div>
+            </div>
+
+            <div id="instruction-text" class="text-inhale">PRONTO...</div>
+            <div id="counter"></div>
+
+            <button id="stop-btn" onclick="stopExercise()">Interrompi</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let interval;
+    let breathState = 'inhale'; 
+    let count = 1;
+    const maxCount = 4;
+    const intervalSpeed = 1500; 
+    
+    const introScreen = document.getElementById('intro-screen');
+    const exerciseScreen = document.getElementById('exercise-screen');
+    const visuals = document.getElementById('visuals');
+    const instructionText = document.getElementById('instruction-text');
+    const counterText = document.getElementById('counter');
+    const appContainer = document.getElementById('quest-box-breathing');
+    const fsBtn = document.getElementById('fs-btn');
+
+    function toggleFullScreen() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            if (appContainer.requestFullscreen) appContainer.requestFullscreen();
+            else if (appContainer.webkitRequestFullscreen) appContainer.webkitRequestFullscreen();
+            fsBtn.innerHTML = "Riduci ✖";
+        } else {
+            if (document.exitFullscreen) document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            fsBtn.innerHTML = "Schermo Intero ⛶";
+        }
+    }
+    document.addEventListener('fullscreenchange', updateFsButtonText);
+    document.addEventListener('webkitfullscreenchange', updateFsButtonText);
+    function updateFsButtonText() {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            fsBtn.innerHTML = "Schermo Intero ⛶";
+        }
+    }
+
+    function transitionPhase(newState, newText, newClass) {
+        breathState = newState;
+        count = 1;
+        
+        instructionText.classList.add('text-fade-out');
+
+        setTimeout(() => {
+            instructionText.innerText = newText;
+            instructionText.className = newClass + " text-fade-in-start";
+            visuals.className = "watercolor-container " + newState;
+            
+            updateCounterWithPulse(count);
+
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                     instructionText.classList.remove('text-fade-in-start');
+                }, 50);
+            });
+        }, 300);
+    }
+
+    function updateCounterWithPulse(newCount) {
+        counterText.classList.add('num-pulse');
+        setTimeout(() => {
+            counterText.innerText = newCount;
+            counterText.classList.remove('num-pulse');
+        }, 200);
+    }
+
+    function startExercise() {
+        introScreen.style.display = 'none';
+        exerciseScreen.style.display = 'flex';
+
+        instructionText.innerText = "INSPIRA";
+        instructionText.className = "text-inhale";
+        breathState = 'inhale';
+        count = 1;
+        counterText.innerText = count;
+
+        visuals.className = "watercolor-container hold-out";
+
+        setTimeout(() => {
+             visuals.className = "watercolor-container inhale";
+        }, 50);
+
+        interval = setInterval(breathingLoop, intervalSpeed);
+    }
+
+    function breathingLoop() {
+        count++;
+        if (count > maxCount) {
+            switch(breathState) {
+                case 'inhale': transitionPhase('hold-in', 'TRATTIENI', 'text-hold'); break;
+                case 'hold-in': transitionPhase('exhale', 'ESPIRA', 'text-exhale'); break;
+                case 'exhale': transitionPhase('hold-out', 'TRATTIENI', 'text-hold'); break;
+                case 'hold-out': transitionPhase('inhale', 'INSPIRA', 'text-inhale'); break;
+            }
+        } else {
+            updateCounterWithPulse(count);
+        }
+    }
+
+    function stopExercise() {
+        clearInterval(interval);
+        visuals.className = "watercolor-container";
+        instructionText.classList.remove('text-fade-out', 'text-fade-in-start');
+        counterText.classList.remove('num-pulse');
+        
+        exerciseScreen.style.display = 'none';
+        introScreen.style.display = 'block';
+    }
+</script>
