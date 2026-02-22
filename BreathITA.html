@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Respiro - Benessere Digitale</title>
+    <style>
+        /* BASE & TYPOGRAPHY */
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #fcfcfc;
+            color: #4a4a4a;
+        }
+
+        body::before {
+            content: "";
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/cream-paper.png');
+            opacity: 0.6; pointer-events: none; z-index: 1;
+        }
+
+        /* CONTENITORI */
+        #app-container {
+            position: relative; width: 100%; height: 100%; z-index: 2;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        /* SCHERMATA INIZIALE */
+        #intro-screen {
+            text-align: center; padding: 20px;
+            transition: opacity 0.5s ease;
+        }
+        h1 { font-weight: 300; margin-bottom: 10px; color: #5f6caf; }
+        p { font-size: 1.1rem; line-height: 1.5; color: #7f8c8d; max-width: 400px; margin: 0 auto 30px auto; }
+        
+        .btn {
+            background-color: #5f6caf; color: white;
+            border: none; padding: 15px 40px;
+            font-size: 1.2rem; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(95, 108, 175, 0.3);
+            transition: transform 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active { transform: scale(0.95); }
+
+        /* SCHERMATA ESERCIZIO */
+        #exercise-screen {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: none;
+            flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        /* GRAFICA ACQUERELLO */
+        .watercolor-container {
+            position: relative;
+            width: 300px; height: 300px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            mix-blend-mode: multiply;
+            /* Animazione del respiro (dimensione) sincronizzata via CSS transition */
+            transition: transform 4s ease-in-out; 
+            /* Animazione continua per il cambio di colore lento (60 secondi andata e ritorno) */
+            animation: colorDrift 60s infinite alternate ease-in-out;
+        }
+
+        /* Colori base di partenza */
+        .blob-1 { width: 200px; height: 200px; background: #a29bfe; opacity: 0.6; top: 40px; left: 40px; }
+        .blob-2 { width: 220px; height: 190px; background: #74b9ff; opacity: 0.6; top: 60px; left: 60px; }
+        .blob-3 { width: 190px; height: 210px; background: #81ecec; opacity: 0.6; top: 50px; left: 50px; }
+
+        /* Keyframes per la variazione lenta delle tinte acquerello */
+        @keyframes colorDrift {
+            0% { filter: blur(8px) hue-rotate(0deg); }
+            50% { filter: blur(8px) hue-rotate(45deg); } /* Vira leggermente verso toni caldi/diversi */
+            100% { filter: blur(8px) hue-rotate(-30deg); } /* Vira in direzione opposta */
+        }
+
+        /* Classi di trasformazione per il respiro */
+        .inhale .blob { transform: scale(1.3); }
+        .exhale .blob { transform: scale(1.0); }
+
+        /* TESTO GUIDA */
+        #instruction-text {
+            font-size: 2.8rem; /* Ingrandito */
+            font-weight: 300; 
+            letter-spacing: 2px; 
+            margin-top: 30px; 
+            min-height: 3.5rem;
+            transition: color 1s ease; /* Passaggio morbido del colore del testo */
+        }
+        
+        /* Colori specifici per le fasi del respiro */
+        .text-inhale { color: #5f6caf; } /* Blu lavanda per l'ispirazione */
+        .text-exhale { color: #00b894; } /* Verde menta per l'espirazione */
+
+        #counter {
+            font-size: 4rem; font-weight: 100; color: #2d3436; margin: 10px 0;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #stop-btn {
+            margin-top: 40px;
+            background: transparent; border: 2px solid #b2bec3; color: #b2bec3;
+            padding: 10px 30px; font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div id="intro-screen">
+            <h1>Spazio Calma</h1>
+            <p>Trova una posizione comoda.<br>Rilassa le spalle.<br>Segui il ritmo del respiro.</p>
+            <button class="btn" onclick="startExercise()">Inizia</button>
+        </div>
+
+        <div id="exercise-screen">
+            <div class="watercolor-container" id="visuals">
+                <div class="blob blob-1"></div>
+                <div class="blob blob-2"></div>
+                <div class="blob blob-3"></div>
+            </div>
+
+            <div id="instruction-text" class="text-inhale">Preparati...</div>
+            <div id="counter"></div>
+
+            <button class="btn" id="stop-btn" onclick="stopExercise()">Interrompi</button>
+        </div>
+    </div>
+
+    <script>
+        let interval;
+        let breathState = 'inhale';
+        let count = 1;
+        const maxCount = 4;
+        
+        const introScreen = document.getElementById('intro-screen');
+        const exerciseScreen = document.getElementById('exercise-screen');
+        const visuals = document.getElementById('visuals');
+        const instructionText = document.getElementById('instruction-text');
+        const counterText = document.getElementById('counter');
+
+        function startExercise() {
+            introScreen.style.display = 'none';
+            exerciseScreen.style.display = 'flex';
+
+            breathState = 'inhale';
+            count = 1;
+            
+            instructionText.innerText = "Inspira";
+            instructionText.className = "text-inhale"; // Applica colore inspira
+            counterText.innerText = count;
+            
+            setTimeout(() => {
+                visuals.classList.remove('exhale');
+                visuals.classList.add('inhale');
+            }, 50);
+
+            interval = setInterval(breathingLoop, 1000);
+        }
+
+        function breathingLoop() {
+            if (breathState === 'inhale') {
+                count++;
+                if (count > maxCount) {
+                    breathState = 'exhale';
+                    count = maxCount;
+                    
+                    instructionText.innerText = "Espira";
+                    instructionText.className = "text-exhale"; // Applica colore espira
+                    
+                    visuals.classList.remove('inhale');
+                    visuals.classList.add('exhale');
+                }
+            } else {
+                count--;
+                if (count < 1) {
+                    breathState = 'inhale';
+                    count = 1;
+                    
+                    instructionText.innerText = "Inspira";
+                    instructionText.className = "text-inhale"; // Ritorna a colore inspira
+                    
+                    visuals.classList.remove('exhale');
+                    visuals.classList.add('inhale');
+                }
+            }
+            counterText.innerText = count;
+        }
+
+        function stopExercise() {
+            clearInterval(interval);
+            visuals.classList.remove('inhale', 'exhale');
+            exerciseScreen.style.display = 'none';
+            introScreen.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
